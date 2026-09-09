@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../q/q/laws.php';
 
 class MoveImages extends LandAws {
 	
-	
+	protected string $bucketName  = 'landlib.ru';
 	
 	public function __construct()
 	{
@@ -33,7 +33,7 @@ class MoveImages extends LandAws {
 				$a = explode('/../i/', $f);
 				$rf = 'i/' . $a[1];
 				echo "Will cp to {$rf}\n";
-				//$this->send($f, $rf);
+				echo 'R = ' . $this->send($f, $rf) . "\n";
 			}
 		}
 	}

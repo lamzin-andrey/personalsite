@@ -7,6 +7,11 @@ use Aws\S3\S3Client;
 class LandAws {
 	protected S3Client $s3;
 	
+	// // https://console.yandex.cloud/folders/b1g9mspobsp6h2u9n0u6/iam/service-accounts
+	protected string $secretKey  = '***';
+	protected string $accessKey  = '***';
+	protected string $bucketName  = 'maxez.ru';
+
 	
 	
 	public function __construct()
