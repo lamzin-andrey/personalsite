@@ -8,7 +8,9 @@ class CStaticPagesCompiler {
 	
 	public $emsg = "";
 	
-    public function __construct(int $masterTemplateId, string $destFilePath, string $title, string $heading, string $content, 
+	
+    
+    public function compile(int $masterTemplateId, string $destFilePath, string $title, string $heading, string $content, 
 									string $description, string $keywords, string $ogTitle, 
 									string $ogDescription, string $ogImage, string $dateCreate, $nId)
     {
@@ -22,7 +24,9 @@ class CStaticPagesCompiler {
     	//$destRoot = preg_replace("#(.*)/[\-\w\d\*]*\.html?$#", "$1", $destFilePath);
     	
     	$destFolder = $this->DEST_DOC_ROOT .  $destFilePath;
-    	@mkdir($destFolder, 0777);
+    	if (!is_dir($destFolder) && !file_exists($destFolder)) {
+			@mkdir($destFolder, 0777);
+		}
     	
         if ( !file_exists($destFolder) ) {
 			$this->emsg = "Directory '{$destFolder}' not found";
@@ -94,18 +98,29 @@ class CStaticPagesCompiler {
         $s = str_replace('{DATEENG}', date('Y-m-d', $ts), $s);
         $s = str_replace('{DATERUS}', date('d.m.Y', $ts), $s);
         
-        $sRightMenu = '';
+        $s = $this->compileRightMenu($s, $nId);
+        
+        $this->saveContent($destFilePath . 'index.html', $s);
+    }
+    
+    protected function saveContent(string $path, string $content) : void
+    {
+		$destFolder = $this->DEST_DOC_ROOT .  $path;
+		file_put_contents($destFolder, $content);
+	}
+	
+	protected function compileRightMenu(string $s, int $nId) : string
+	{
+		$sRightMenu = '';
 		$oRightMenuCompiler = new ArticlesRightMenuCompiler();
 		$oRightMenuCompiler->nArticleId = $nId;
 		$oRightMenuCompiler->sFolder = 'articles';
 		$oRightMenuCompiler->loadData();
 		$sRightMenu = $oRightMenuCompiler->compile(false);
-		$s = str_replace('{RIGHT_MENU}', $sRightMenu, $s);
-        
-        file_put_contents($destFolder . '/index.html', $s);
-    }
+		return str_replace('{RIGHT_MENU}', $sRightMenu, $s);
+	}
     
-    private function stripHtmlCode(string &$s)
+    protected function stripHtmlCode(string &$s)
     {
     	$inTag = false;
     	$inCode = false;
@@ -157,7 +172,7 @@ class CStaticPagesCompiler {
     	$s = $q;
     }
     
-    private function cyr(&$s)
+    protected function cyr(&$s)
     {
     	//$s = utils_cp1251($s);
     }

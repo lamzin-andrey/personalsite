@@ -2,6 +2,7 @@
 include __DIR__ . '/adminauthjson.php';
 include __DIR__ . '/articles/classes/articleslistcompiler.php';
 include_once DOC_ROOT . '/p/ctrl/classes/cstaticpagescompiler.php';
+include_once DOC_ROOT . '/p/ctrl/classes/cawsstaticpagescompiler.php';
 include_once DOC_ROOT . '/p/ctrl/classes/markdowncode.php';
 
 class ArticlePost extends AdminAuthJson {	
@@ -55,7 +56,10 @@ class ArticlePost extends AdminAuthJson {
 			$mCode = new MarkdownCode();
 			$this->content_block = $mCode->processText($this->content_block);
 			
-			$oCompiler = new CStaticPagesCompiler(1, $this->url, $this->title, $this->heading, $this->content_block,
+			$compiler = new CStaticPagesCompiler();
+													
+			
+			$compiler->compile(1, $this->url, $this->title, $this->heading, $this->content_block,
 													$this->description,
 													$this->keywords,
 													$this->og_title,
@@ -64,14 +68,31 @@ class ArticlePost extends AdminAuthJson {
 													$sDate,
 													$id
 													);
-			$comiErr = $oCompiler->emsg;
+			
+			$comiErr = $compiler->emsg;
 			
 			$oCompilerList = new ArticlesListCompiler();
 			$oCompilerList->compileMainList();
 			
+			// TODO
+			$awsCompiler = new CAwsStaticPagesCompiler();
 			
+		   $awsCompiler->compile(2, $this->url, $this->title, $this->heading, $this->content_block,
+												$this->description,
+												$this->keywords,
+												$this->og_title,
+												$this->og_description,
+												$this->og_image,
+												$sDate,
+												$id
+												);
 			
-			json_ok('id', $id, 'comiErr', $comiErr);
+			$awsCompErr = $awsCompiler->emsg;
+			
+			// $awsCompilerList = new ArticlesAwsListCompiler();
+			// $awsCompilerList->compileMainList();
+			
+			json_ok('id', $id, 'comiErr', $comiErr, 'awsCompErr', $awsCompErr);
 		}
 		json_error_arr(['errors' => $errors]);
 	}

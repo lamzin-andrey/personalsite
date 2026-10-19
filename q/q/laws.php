@@ -16,6 +16,7 @@ class LandAws {
 	
 	public function __construct()
 	{
+		$this->_loadEnv();
 		$this->s3 = new S3Client([
 			"version" => "latest",
 			"endpoint" => "https://storage.yandexcloud.net",
@@ -31,6 +32,21 @@ class LandAws {
 				"timeout" => 60
 			]
 		]);
+	}
+	
+	protected function _loadEnv() : void
+	{
+		$file = DOC_ROOT . '/p/.penv';
+		$c = file_get_contents($file);
+		$a = explode("\n", $c);
+		foreach ($a as $line) {
+			$p = explode('=', $line);
+			if (count($p) == 2) {
+				$_ENV[$p[0]] = $p[1];
+			}
+		}
+		$this->accessKey = $_ENV['LANDLIB_ACCESS_KEY'];
+		$this->secretKey = $_ENV['LANDLIB_SECRET_KEY'];
 	}
 	
 	/**
@@ -63,6 +79,15 @@ class LandAws {
 			;
 		}
 		return '';
+	}
+	
+	/**
+	 * Возвращает url в случае успеха или пустую строку.
+	 * Спокойно перезаписывает файл.
+	*/
+	public function write(string $remotePath, string $content):string
+	{
+		return $this->sendc($remotePath, $content);
 	}
 
 	public function read(string $remotePath):string
