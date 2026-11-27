@@ -63,7 +63,7 @@ class PortfolioCompiler extends CPageCompiler {
 		$aBcStrings = [];
 		$nSz = count($aBcData);
 		$sLink = '/';
-		$aUrlData = $this->_getUrlArr();//ODO it need
+		$aUrlData = $this->_getUrlArr();
 		
 		for ($i = 0; $i < $nSz; $i++) {
 			$oData = $aBcData[$i];

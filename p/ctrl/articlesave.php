@@ -1,6 +1,8 @@
 <?php
 include __DIR__ . '/adminauthjson.php';
 include __DIR__ . '/articles/classes/articleslistcompiler.php';
+include __DIR__ . '/articles/classes/articlesawslistcompiler.php';
+include_once __DIR__ . '/articles/classes/postlib.php';
 include_once DOC_ROOT . '/p/ctrl/classes/cstaticpagescompiler.php';
 include_once DOC_ROOT . '/p/ctrl/classes/cawsstaticpagescompiler.php';
 include_once DOC_ROOT . '/p/ctrl/classes/markdowncode.php';
@@ -33,7 +35,7 @@ class ArticlePost extends AdminAuthJson {
 		
 		if ($this->_validate($errors)) {
 			$id = ireq('id');
-			$this->_setLogo();
+			$this->_setLogo($id, str_replace(['https://', 'http://'], ['', ''], SCHEME_HOST), DOC_ROOT);
 			$sql = '';
 			if ($id) {
 				$sql = $this->updateQuery(('id = ' . $id), ['updated_at' => now()]);
@@ -74,10 +76,10 @@ class ArticlePost extends AdminAuthJson {
 			$oCompilerList = new ArticlesListCompiler();
 			$oCompilerList->compileMainList();
 			
-			// TODO
+			
 			$awsCompiler = new CAwsStaticPagesCompiler();
 			
-		   $awsCompiler->compile(2, $this->url, $this->title, $this->heading, $this->content_block,
+			$awsCompiler->compile(2, $this->url, $this->title, $this->heading, $this->content_block,
 												$this->description,
 												$this->keywords,
 												$this->og_title,
@@ -89,26 +91,47 @@ class ArticlePost extends AdminAuthJson {
 			
 			$awsCompErr = $awsCompiler->emsg;
 			
-			// $awsCompilerList = new ArticlesAwsListCompiler();
-			// $awsCompilerList->compileMainList();
+			$awsCompilerList = new ArticlesAwsListCompiler();
+			$awsCompilerList->compileMainList();
 			
-			json_ok('id', $id, 'comiErr', $comiErr, 'awsCompErr', $awsCompErr);
+			$postLib = new PostLib();
+			$row = dbrow("SELECT * FROM pages WHERE id = {$id};");
+			$row = (object)$row;
+			$row->master = 0;
+			$row->hat = 0;
+			$row->selfadvblock_id_top = 0;
+			$row->quest_id = 0;
+			$row->selfadvblock_id_bottom = 0;
+			$row->is_menu = 0;
+			$row->is_left_menu = 0;
+			$row->is_deleted = intval($row->is_deleted) > 0 ? $row->is_deleted : 0;
+			
+			$syncResult = $postLib->syncSend($row);
+			
+			json_ok('id', $id, 'comiErr', $comiErr, 'awsCompErr', $awsCompErr, '$syncResult', $syncResult);
 		}
 		json_error_arr(['errors' => $errors]);
 	}
 	/**
 	 * @description Записывает в таблицу logos данные файла, если его там нет. Заменяет $this->logo с пути на logos.id 
 	*/
-	private function _setLogo()
+	private function _setLogo($id, /*string*/ $host, /*string*/ $docRoot)
 	{
 		$s = $this->logo;
-		if (!file_exists(DOC_ROOT . '/' . $s)) {
+		if (!file_exists($docRoot . '/' . $s) && $host != 'mh.loc' && $host != 'wkard.ru') {
 			return;
 		}
 		$exId = dbvalue("SELECT id FROM logos WHERE path='{$s}'");
 		if ($exId) {
 			$this->request['logo'] = $this->logo = $exId;
 			return;
+		} else {
+			// это добавлено, чтобы можно было сохранять статьи с изображениями, которых нет на локале
+			if (!file_exists($docRoot . '/' . $s) && $host != 'mh.loc' && $host != 'wkard.ru') {
+				$exId = dbvalue("SELECT logo FROM pages WHERE id='{$id}'");
+				$this->request['logo'] = $this->logo = $exId;
+				return;
+			}
 		}
 		$srcname = treq('srcFileName');
 		$this->request['logo'] = $this->logo = query("INSERT INTO logos (`path`, `name`, `is_deleted`) VALUES ('{$s}', '{$srcname}', '0')");

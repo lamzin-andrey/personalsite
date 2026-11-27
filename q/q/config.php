@@ -18,7 +18,9 @@ if (isset($_SERVER['DOCUMENT_ROOT']) && $_SERVER['DOCUMENT_ROOT']) {
 	define('DOC_ROOT', __DIR__ . '/../..');
 }
 define('ROOT', '/');
-define('SCHEME', 'http://');
+define('SCHEME', 'https://');
+
+define('STATIC_SITE_HOST', 'https://landlib.ru');
 
 
 

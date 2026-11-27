@@ -18,6 +18,8 @@ class ArticleLogoUpload extends AdminAuthFileUpload {
 			if ($success) {
 				utils_resizeAndAddBg($this->_path, $this->_path, 190, 190, [255, 255, 255], breq('alpha'));
 				$s = str_replace(DOC_ROOT, '', $this->_path);
+				$remote = $this->syncAws($this->_path, $s);
+				
 				json_ok('path', $this->_url, 'srcname', $photo['name']);
 				return;
 			}

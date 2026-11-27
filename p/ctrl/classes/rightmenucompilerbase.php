@@ -4,7 +4,6 @@ require_once __DIR__ . '/../../../q/q/config.php';
 require_once DOC_ROOT . '/q/q/cpagecompiler.php';
 
 require_once DOC_ROOT . '/p/lang/ru.php';
-//require_once DOC_ROOT . '/q/q/lang.php';
 
 
 class RightMenuCompilerBase extends CPageCompiler {
@@ -77,7 +76,7 @@ class RightMenuCompilerBase extends CPageCompiler {
 	 * @param string $heading
 	 * @return string
 	*/
-	private function _parseSecondaryText($heading)
+	protected function _parseSecondaryText(string $heading):string 
 	{
 		$heading = trim($heading);
 		if ($heading) {
@@ -93,7 +92,7 @@ class RightMenuCompilerBase extends CPageCompiler {
 	 * @param string $defaultHeading
 	 * @return string
 	*/
-	private function _parseHeading($specialHeading, $defaultHeading)
+	protected function _parseHeading(string $specialHeading, string $defaultHeading):string 
 	{
 		$specialHeading = trim($specialHeading);
 		if ($specialHeading) {

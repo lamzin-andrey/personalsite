@@ -175,6 +175,49 @@ class LandAws {
 		}
 	}
 	
+	public function getList(string $directoryPath):array
+	{
+		$bucketName = $this->bucketName;
+		$s3 = $this->s3;
+		
+		try {
+			$result = $s3->listObjects([
+				'Bucket' => $bucketName,
+				'Prefix' => $directoryPath,
+				'MaxKeys' => 1
+			]);
+			
+			
+			//--
+			$result = $s3->listObjectsV2([
+				'Bucket'    => $bucketName,
+				'Prefix'    => $directoryPath,   // каталог, без слеша в конце не сработает как каталог
+				'Delimiter' => '/',               // разделитель — без него всё уйдёт в Contents
+				'MaxKeys'   => 1000,
+			]);
+
+			$files = $result['Contents'] ?? [];        // объекты: Key, Size, LastModified
+			$dirs  = $result['CommonPrefixes'] ?? [];  // «подкаталоги»: ['Prefix' => 'uploads/2026/reports/']
+			//--
+			
+			$result = [];
+			foreach ($dirs as $dirData) {
+				$result[] = $dirData['Prefix'];
+			}
+			foreach ($files as $fData) {
+				$result[] = $fData['Key'];
+			}
+			
+			/*print_r($dirs);
+			print_r($files);*/
+			
+			return $result;
+			
+		} catch (Exception $e) {
+			return ['awsexception' => $e->getMessage()];
+		}
+	}
+	
 	public function delete(string $remotePath):bool
 	{
 		$bucketName = $this->bucketName;

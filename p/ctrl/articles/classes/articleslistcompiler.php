@@ -23,10 +23,13 @@ class ArticlesListCompiler extends CPageCompiler {
 	/** @property bool $_compilePagesAction true когда надо скомпилировать таккже листы */
 	private $_compilePagesAction = false;
 	
+	protected string $listItemTpl = '';
+	
 
 	public function __construct()
 	{
 		$this->tpl = DOC_ROOT . '/p/view/site/masters/articlelist.html';
+		$this->listItemTpl = DOC_ROOT . '/p/view/site/articles/listitem.html';
 		$this->displayDate = l('Updated', true) . date(' d.m.Y ') . l('at', true) . date(' H:i');
 	}
 	/**
@@ -51,7 +54,7 @@ class ArticlesListCompiler extends CPageCompiler {
 		$sItemsHtml = '<ul class="list-group">';
 		$sDescription = '';
 		$aKeywords = [];
-		$sItemTpl = file_get_contents(DOC_ROOT . '/p/view/site/articles/listitem.html');
+		$sItemTpl = file_get_contents($this->listItemTpl);
 				
 		$bSourcePreprocessFlag = $this->bPreprocesContent;
 		foreach ($aData as $aRow) {
@@ -114,7 +117,6 @@ class ArticlesListCompiler extends CPageCompiler {
 	}
 	
 	/**
-	 * TODO
 	 * @description Set Bread Crumbs
 	 * @return string
 	*/
@@ -198,8 +200,8 @@ class ArticlesListCompiler extends CPageCompiler {
 		$this->og_image = '';
 		$this->nCategory = 0;
 		
-		$this->og_title = '';//TODO
-		$this->og_description = '';//TODO
+		$this->og_title = '';
+		$this->og_description = '';
 		$this->compile();
 		unset($_REQUEST['noxhr']);
 	}
@@ -244,8 +246,8 @@ class ArticlesListCompiler extends CPageCompiler {
 			$this->og_image = '';
 			$this->nCategory = $nTopCategory;
 			
-			$this->og_title = '';//TODO
-			$this->og_description = '';//TODO
+			$this->og_title = '';
+			$this->og_description = '';
 			
 			$this->compile();
 			
@@ -364,7 +366,7 @@ class ArticlesListCompiler extends CPageCompiler {
 	/**
 	 * @description 
 	*/
-	private function _setRightMenu()
+	protected function _setRightMenu()
 	{
 		$this->rightMenu = '';
 		//$oRightMenuCompiler = new ArticlesRightMenuCompiler();
@@ -375,20 +377,34 @@ class ArticlesListCompiler extends CPageCompiler {
 	/**
 	 * @description Компилирует отдельную страницу
 	*/
-	private function _compilePage($aRow)
+	protected function _compilePage($aRow)
 	{
-		$oCompiler = new CStaticPagesCompiler(1, $aRow['url'], $aRow['title'], $aRow['heading'], $aRow['content_block'],
-													$aRow['description'],
-													$aRow['keywords'],
-													$aRow['og_title'],
-													$aRow['og_description'],
-													$aRow['og_image'],
-													$aRow['created_at'],
-													$aRow['id']
+		$oCompiler = new CStaticPagesCompiler(1, $aRow->url, $aRow->title, $aRow->heading, $aRow->content_block,
+													$aRow->description,
+													$aRow->keywords,
+													$aRow->og_title,
+													$aRow->og_description,
+													$aRow->og_image,
+													$aRow->created_at,
+													$aRow->id
 													);
 		$comiErr = $oCompiler->emsg;
+		
+		$awsCompiler = new CAwsStaticPagesCompiler();
+		$awsCompiler->compile(2, $aRow->url, $aRow->title, $aRow->heading, $aRow->content_block,
+													$aRow->description,
+													$aRow->keywords,
+													$aRow->og_title,
+													$aRow->og_description,
+													$aRow->og_image,
+													$aRow->created_at,
+													$aRow->id
+												);
+			
+		$awsCompErr = $awsCompiler->emsg;
 	}
 	/**
+	 * 
      * @description Вернуть код счетчика liveInternet
      * @return string
     */

@@ -61,7 +61,8 @@ class CStaticPagesCompiler {
         $s = str_replace('{HEADING}', $heading, $s);
         $s = str_replace('{CANONICAL_URL}', $destFilePath, $s);
         $s = str_replace('{rid}', $nId, $s);
-        $s = str_replace('{LIVEINTERNET}', Liveinternet::getHtml(), $s);
+        // $s = str_replace('{LIVEINTERNET}', Liveinternet::getHtml(), $s);
+        $s = $this->setCounters($s);
         
         if ($description) {
 			$s = str_replace('<!--DESCRIPTION -->', '<meta name="description" content="' . $description . '">', $s);
@@ -85,11 +86,11 @@ class CStaticPagesCompiler {
 			$s = str_replace('<!--OGDESCRIPTION -->', '', $s);
 		}
         if ($ogImage) {
+			$ogImage = $this->setUrlHost($ogImage);
 			$s = str_replace('<!--OGIMAGE -->', '<meta property="og:image" content="' . $ogImage . '">', $s);
 		} else {
 			$s = str_replace('<!--OGIMAGE -->', '', $s);
 		}
-        
         
         //$s = str_replace('{HEADING2}', $heading2, $s);
         $s = str_replace('{CONTENT}', $content, $s);
@@ -102,6 +103,16 @@ class CStaticPagesCompiler {
         
         $this->saveContent($destFilePath . 'index.html', $s);
     }
+    
+    protected function setUrlHost(string $s):string
+    {
+		return $s;
+	}
+    
+    protected function setCounters(string $s):string
+    {
+		return str_replace('{LIVEINTERNET}', Liveinternet::getHtml(), $s);        
+	}
     
     protected function saveContent(string $path, string $content) : void
     {

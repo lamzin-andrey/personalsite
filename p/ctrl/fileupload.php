@@ -1,5 +1,7 @@
 <?php
 
+require_once DOC_ROOT . '/p/ctrl/classes/landlibsaver.php';
+
 class FileUpload extends BaseApp {
 	/** @property _path */
 	protected $_path = '';
@@ -38,6 +40,7 @@ class FileUpload extends BaseApp {
 			if ($success) {
 				$s = str_replace(DOC_ROOT, '', $this->_path);
 				global $dberror;
+				$remote = $this->syncAws($this->_path, $s);
 				json_ok('path', $this->_url, 'error', $dberror);
 				return;
 			}
@@ -88,5 +91,14 @@ class FileUpload extends BaseApp {
 		}
 		$this->_isImg = $isImg;
 		return true;
+	}
+	
+	protected function syncAws(string $local, string $remote) : string
+	{
+		if ($remote[0] == '/') {
+			$remote = substr($remote, 1);
+		}
+		$aws = new CLandLibSiteSaver();
+		return $aws->send($local, $remote);
 	}
 }
