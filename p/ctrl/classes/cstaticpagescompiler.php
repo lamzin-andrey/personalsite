@@ -65,22 +65,26 @@ class CStaticPagesCompiler {
         $s = $this->setCounters($s);
         
         if ($description) {
+			$description = str_replace('"', "'", $description);
 			$s = str_replace('<!--DESCRIPTION -->', '<meta name="description" content="' . $description . '">', $s);
 		} else {
 			$s = str_replace('<!--DESCRIPTION -->', '', $s);
 		}
         if ($keywords) {
+			$keywords = str_replace('"', "'", $keywords);
 			$s = str_replace('<!--KEYWORDS -->', '<meta name="keywords" content="' . $keywords . '">', $s);
 		} else {
 			$s = str_replace('<!--KEYWORDS -->', '', $s);
 		}
         
         if ($ogTitle) {
+			$ogTitle = str_replace('"', "'", $ogTitle);
 			$s = str_replace('<!--OGTITLE -->', '<meta property="og:title" content="' . $ogTitle . '">', $s);
 		} else {
 			$s = str_replace('<!--OGTITLE -->', '', $s);
 		}
         if ($ogDescription) {
+			$ogDescription = str_replace('"', "'", $ogDescription);
 			$s = str_replace('<!--OGDESCRIPTION -->', '<meta property="og:description" content="' . $ogDescription . '">', $s);
 		} else {
 			$s = str_replace('<!--OGDESCRIPTION -->', '', $s);
