@@ -22,6 +22,14 @@ class CAwsStaticPagesCompiler extends CStaticPagesCompiler {
 		//die($s);
 	}
 	
+	public function removePage(string $destFilePath)
+    {
+		$path = $destFilePath . 'index.html';
+		$aws = new CLandLibSiteSaver();
+		$path = substr($path, 1);
+		$aws->delete($path);
+	}
+	
 	protected function setUrlHost(string $s):string
     {
 		return str_replace(SCHEME_HOST, STATIC_SITE_HOST, $s);

@@ -55,31 +55,35 @@ class ArticlePost extends AdminAuthJson {
 				}
 			}
 			
-			$mCode = new MarkdownCode();
-			$this->content_block = $mCode->processText($this->content_block);
-			
 			$compiler = new CStaticPagesCompiler();
-													
+			$comiErr = '';
+			if (intval($this->is_hidden) != 1) {
+				$mCode = new MarkdownCode();
+				$this->content_block = $mCode->processText($this->content_block);
+				$compiler->compile(1, $this->url, $this->title, $this->heading, $this->content_block,
+														$this->description,
+														$this->keywords,
+														$this->og_title,
+														$this->og_description,
+														$this->og_image,
+														$sDate,
+														$id
+														);
+				
+				$comiErr = $compiler->emsg;
+			} else {
+				$compiler->removePage($this->url);
+			}
 			
-			$compiler->compile(1, $this->url, $this->title, $this->heading, $this->content_block,
-													$this->description,
-													$this->keywords,
-													$this->og_title,
-													$this->og_description,
-													$this->og_image,
-													$sDate,
-													$id
-													);
-			
-			$comiErr = $compiler->emsg;
 			
 			$oCompilerList = new ArticlesListCompiler();
 			$oCompilerList->compileMainList();
 			
 			
 			$awsCompiler = new CAwsStaticPagesCompiler();
-			
-			$awsCompiler->compile(2, $this->url, $this->title, $this->heading, $this->content_block,
+			$awsCompErr = '';
+			if (intval($this->is_hidden) != 1) {
+				$awsCompiler->compile(2, $this->url, $this->title, $this->heading, $this->content_block,
 												$this->description,
 												$this->keywords,
 												$this->og_title,
@@ -89,7 +93,10 @@ class ArticlePost extends AdminAuthJson {
 												$id
 												);
 			
-			$awsCompErr = $awsCompiler->emsg;
+				$awsCompErr = $awsCompiler->emsg;
+			} else {
+				$awsCompiler->removePage($this->url);
+			}
 			
 			$awsCompilerList = new ArticlesAwsListCompiler();
 			$awsCompilerList->compileMainList();

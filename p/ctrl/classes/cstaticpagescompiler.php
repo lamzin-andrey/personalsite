@@ -108,6 +108,14 @@ class CStaticPagesCompiler {
         $this->saveContent($destFilePath . 'index.html', $s);
     }
     
+    public function removePage(string $destFilePath)
+    {
+		$destFile = $this->DEST_DOC_ROOT .  $destFilePath . 'index.html';
+		if (file_exists($destFile)) {
+			unlink($destFile);
+		}
+	}
+    
     protected function setUrlHost(string $s):string
     {
 		return $s;
