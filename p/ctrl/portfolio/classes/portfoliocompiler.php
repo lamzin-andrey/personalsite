@@ -24,11 +24,16 @@ class PortfolioCompiler extends CPageCompiler {
 	public $bPreprocesContent = true;
 	
 	
+	protected $breadCrumbsTpl = '';
+	protected $breadCrumbsItemTpl = '';
+	
 
 
 	public function __construct()
 	{
 		$this->tpl = DOC_ROOT . '/p/view/site/masters/b4first.html';
+		$this->breadCrumbsTpl = DOC_ROOT . '/p/view/site/bc/bc.html';
+		$this->breadCrumbsItemTpl = DOC_ROOT . '/p/view/site/bc/bc_item.html';
 		$this->displayDate = l('Updated', true) . date(' d.m.Y ') . l('at', true) . date(' H:i');
 	}
 	/**
@@ -53,12 +58,10 @@ class PortfolioCompiler extends CPageCompiler {
 	private function _setBC()
 	{
 		$aBcData = $this->_getBcData();
-		/*print_r($aBcData);
-		die;/**/
 		
-		$tpl = DOC_ROOT . '/p/view/site/bc/bc.html';
+		$tpl = $this->breadCrumbsTpl;
 		$s = file_get_contents($tpl);
-		$dcItemTpl = file_get_contents( DOC_ROOT . '/p/view/site/bc/bc_item.html' );
+		$dcItemTpl = file_get_contents($this->breadCrumbsItemTpl);
 		
 		$aBcStrings = [];
 		$nSz = count($aBcData);
@@ -110,7 +113,7 @@ class PortfolioCompiler extends CPageCompiler {
 	/**
 	 * @description 
 	*/
-	private function _setRightMenu()
+	protected function _setRightMenu()
 	{
 		$this->rightMenu = '';
 		$oRightMenuCompiler = new RightMenuCompiler();

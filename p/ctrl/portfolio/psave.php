@@ -1,6 +1,7 @@
 <?php
 include __DIR__ . '/../adminauthjson.php';
 include __DIR__ . '/classes/portfoliocompiler.php';
+include __DIR__ . '/classes/portfolioawscompiler.php';
 include __DIR__ . '/classes/portfoliolistcompiler.php';
 
 class ProudctPost extends AdminAuthJson {
@@ -46,7 +47,7 @@ class ProudctPost extends AdminAuthJson {
 		
 		if ($this->_validate($errors)) {
 			$id = ireq('id');
-			$this->_setLogo();
+			$this->_setLogo($id, str_replace(['https://', 'http://'], ['', ''], SCHEME_HOST), DOC_ROOT);
 			$this->_setUrl();
 			$sql = '';
 			if ($id) {
@@ -89,6 +90,10 @@ class ProudctPost extends AdminAuthJson {
 				$oCompiler->nCategory = $this->category_id;//For bc
 				$oCompiler->compile();
 				//$comiErr = $oCompiler->emsg;
+				
+				$oAwsCompiler = new PortfolioAwsCompiler($oCompiler);
+				$oAwsCompiler->content = $this->content_block;
+				$oAwsCompiler->compile();
 			}
 			
 			
@@ -139,16 +144,23 @@ class ProudctPost extends AdminAuthJson {
 	/**
 	 * @description Записывает в таблицу logos данные файла, если его там нет. Заменяет $this->logo с пути на logos.id 
 	*/
-	private function _setLogo()
-	{
+	private function _setLogo($id, /*string*/ $host, /*string*/ $docRoot)
+	{// YODO pass id
 		$s = $this->logo;
-		if (!file_exists(DOC_ROOT . '/' . $s) && strpos($s, 'http') !== 0) {
+		if (!file_exists($docRoot . '/' . $s) && strpos($s, 'http') !== 0  && $host != 'mh.loc' && $host != 'wkard.ru') {
 			return;
 		}
 		$exId = dbvalue("SELECT id FROM logos WHERE path='{$s}'");
 		if ($exId) {
 			$this->request['logo'] = $this->logo = $exId;
 			return;
+		} else {
+			// это добавлено, чтобы можно было сохранять статьи с изображениями, которых нет на локале
+			if (!file_exists($docRoot . '/' . $s) && $host != 'mh.loc' && $host != 'wkard.ru') {
+				$exId = dbvalue("SELECT logo FROM pages WHERE id='{$id}'");
+				$this->request['logo'] = $this->logo = $exId;
+				return;
+			}
 		}
 		$srcname = treq('srcFileName');
 		$this->request['logo'] = $this->logo = query("INSERT INTO logos (`path`, `name`, `is_deleted`) VALUES ('{$s}', '{$srcname}', '0')");
