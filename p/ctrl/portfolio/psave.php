@@ -3,6 +3,7 @@ include __DIR__ . '/../adminauthjson.php';
 include __DIR__ . '/classes/portfoliocompiler.php';
 include __DIR__ . '/classes/portfolioawscompiler.php';
 include __DIR__ . '/classes/portfoliolistcompiler.php';
+include __DIR__ . '/classes/portfolioawslistcompiler.php';
 
 class ProudctPost extends AdminAuthJson {
 	/** @property string */
@@ -102,6 +103,10 @@ class ProudctPost extends AdminAuthJson {
 			$oCompiler->compileMainList();
 			
 			//portfolio section list - это глючит, не все списки обновляются.
+			$oCompiler->compileLevelsLists($this->category_id);
+			
+			$oCompiler = new PortfolioAwsListCompiler();
+			$oCompiler->compileMainList();
 			$oCompiler->compileLevelsLists($this->category_id);
 			
 			json_ok('id', $id, 'comiErr', $comiErr);

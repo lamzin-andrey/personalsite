@@ -37,6 +37,30 @@ class PortfoliolistCompiler extends CPageCompiler {
 	/** @property string $_sTimeHtml шаблон затраченного времени работы */
 	private $_sTimeHtml = '';
 	
+	/** @property string $listItemTpl шаблон элемента списка продуктов */
+	protected $listItemTpl = '';
+	
+	/** @property string $timeTpl шаблон времени, затраченного на разработку продукта и число просмотров */
+	protected $timeTpl = '';
+	
+	/** @property string $assignArticlesTpl шаблон списка связанных статей */
+	protected $assignArticlesTpl = '';
+	
+	/** @property string $assignArticleItemTpl шаблон элемента списка связанных статей */
+	protected $assignArticleItemTpl = '';
+	
+	/** @property string workLinkTpl ссылки на работу */
+	protected $workLinkTpl = '';
+	
+	/** @property string outerWorkLinkTpl ссылки на внешнюю страницу работы */
+	protected $outerWorkLinkTpl = '';
+	
+	/** @property string breadCrumbsTpl контейнер для хлебных крошек */
+	protected $breadCrumbsTpl = '';
+	
+	/** @property string breadCrumbTpl элемент контейнера хлебных крошек */
+	protected $breadCrumbTpl = '';
+	
 	/** @property bool $_bCompilePages true когда надо скомпилировать не только список но и содержащиеся в списке страницы
 	 * Устанавливается в true только при выполнении фоновой задачи.
 	 * При попытке вызвать compileMainList из web контроллера будет бесконечная рекурсия,
@@ -48,6 +72,14 @@ class PortfoliolistCompiler extends CPageCompiler {
 	public function __construct()
 	{
 		$this->tpl = DOC_ROOT . '/p/view/site/masters/b4first.html';
+		$this->listItemTpl = DOC_ROOT . '/p/view/site/portfolio/listitem.html';
+		$this->timeTpl = DOC_ROOT . '/p/view/site/portfolio/time.html';
+		$this->assignArticlesTpl = DOC_ROOT . '/p/view/site/portfolio/articles.html';
+		$this->assignArticleItemTpl = DOC_ROOT . '/p/view/site/portfolio/articleitem.html';
+		$this->workLinkTpl = DOC_ROOT . '/p/view/site/portfolio/worklink.html';
+		$this->outerWorkLinkTpl = DOC_ROOT . '/p/view/site/portfolio/outerworklink.html';
+		$this->breadCrumbsTpl = DOC_ROOT . '/p/view/site/bc/bc.html';
+		$this->breadCrumbTpl = DOC_ROOT . '/p/view/site/bc/bc_item.html';
 		$this->displayDate = l('Updated', true) . date(' d.m.Y ') . l('at', true) . date(' H:i');
 	}
 	/**
@@ -72,7 +104,7 @@ class PortfoliolistCompiler extends CPageCompiler {
 		$sItemsHtml = '<ul class="list-group">';
 		$sDescription = '';
 		$aKeywords = [];
-		$sItemTpl = file_get_contents(DOC_ROOT . '/p/view/site/portfolio/listitem.html');
+		$sItemTpl = file_get_contents($this->listItemTpl);
 		
 		foreach ($aData as $aRow) {
 			$this->url = $aRow['url'];
@@ -82,11 +114,14 @@ class PortfoliolistCompiler extends CPageCompiler {
 			$s = str_replace('{work_link}', $this->_parseWorkLink($aRow['product_file'], $aRow['product_file_textlink'], $aRow['sha256'], $aRow['custom_download_content']), $s);
 			$s = str_replace('{custom_download_content}', $aRow['custom_download_content'], $s);
 			$s = str_replace('{articles}', $this->_parseArticles(intval($aRow['id'])), $s);
-			$s = str_replace('{time}', $this->_parseTime(intval($aRow['hours'])), $s);
+			$s = str_replace('{time}', $this->_parseTime(intval($aRow['hours']), $aRow['rating']), $s);
+			
 			$s = str_replace('{logo}', $this->_parseLogo($aRow['logo']), $s);
 			$sItemsHtml .= $s;
 			$sDescription .= $aRow['description'];
 			$aKeywords[] = $aRow['keywords'];
+			
+			
 			
 			if ($this->_bCompilePages) {
 				$this->_compilePage($aRow);
@@ -129,7 +164,7 @@ class PortfoliolistCompiler extends CPageCompiler {
 	{
 		if ($nTime) {
 			if (!$this->_sTimeHtml) {
-				$this->_sTimeHtml = file_get_contents(DOC_ROOT . '/p/view/site/portfolio/time.html');
+				$this->_sTimeHtml = file_get_contents($this->timeTpl);
 			}
 			$sTime = $nTime . ' ' . utils_getSuffix($nTime, '', l('one_hour', true), l('two_hours', true), l('many_hours', true));
 			$s = str_replace('{hours}', $sTime, $this->_sTimeHtml);
@@ -149,8 +184,8 @@ class PortfoliolistCompiler extends CPageCompiler {
 			WHERE pp.work_id = ' . $nWorkId, $n);
 		if ($n) {
 			if (!$this->_sArticlesHtml) {
-				$this->_sArticlesHtml = file_get_contents(DOC_ROOT . '/p/view/site/portfolio/articles.html');
-				$this->_sArticleItemHtml = file_get_contents(DOC_ROOT . '/p/view/site/portfolio/articleitem.html');
+				$this->_sArticlesHtml = file_get_contents($this->assignArticlesTpl);
+				$this->_sArticleItemHtml = file_get_contents($this->assignArticleItemTpl);
 			}
 			$sItems = '';
 			foreach ($aData as $aRow) {
@@ -183,7 +218,7 @@ class PortfoliolistCompiler extends CPageCompiler {
 			
 			$sText = trim($sText);
 			if (!$this->_sWorkLinkHtml) {
-				$this->_sWorkLinkHtml = file_get_contents(DOC_ROOT . '/p/view/site/portfolio/worklink.html');
+				$this->_sWorkLinkHtml = file_get_contents($this->workLinkTpl);
 			}
 			$sTpl = $this->_sWorkLinkHtml;
 			$s = str_replace('{product_file}', $sLink, $sTpl);
@@ -209,7 +244,7 @@ class PortfoliolistCompiler extends CPageCompiler {
 		if ($sLink) {
 			$sText = trim($sText);
 			if (!$this->_sOuterWorkLinkHtml) {
-				$this->_sOuterWorkLinkHtml = file_get_contents(DOC_ROOT . '/p/view/site/portfolio/outerworklink.html');
+				$this->_sOuterWorkLinkHtml = file_get_contents($this->outerWorkLinkTpl);
 			}
 			$sTpl = $this->_sOuterWorkLinkHtml;
 			$s = str_replace('{outer_link}', $sLink, $sTpl);
@@ -236,9 +271,9 @@ class PortfoliolistCompiler extends CPageCompiler {
 		/*print_r($aBcData);
 		die;/**/
 		
-		$tpl = DOC_ROOT . '/p/view/site/bc/bc.html';
+		$tpl = $this->breadCrumbsTpl;
 		$s = file_get_contents($tpl);
-		$dcItemTpl = file_get_contents( DOC_ROOT . '/p/view/site/bc/bc_item.html' );
+		$dcItemTpl = file_get_contents($this->breadCrumbTpl);
 		
 		$aBcStrings = [];
 		$nSz = count($aBcData) - 1;

@@ -48,7 +48,6 @@ class PortfolioAwsCompiler extends PortfolioCompiler {
 		$oRightMenuCompiler->nProductId = $this->nProductId;
 		$oRightMenuCompiler->loadData();
 		$this->rightMenu = $oRightMenuCompiler->compile(false, false);
-		// Здесь шаблон правильный
 	}
 	/**
      * @description Вернуть код счетчика liveInternet
