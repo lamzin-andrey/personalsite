@@ -147,5 +147,6 @@ $aLang = [
 	
 	
 	// Disk Home Store
-	'Disks base' => 'База дисков'
+	'Disks base' => 'База дисков',
+	'unknown' => 'Неизвестно'
 ];

@@ -92,6 +92,7 @@ class ProudctPost extends AdminAuthJson {
 				$oCompiler->compile();
 				//$comiErr = $oCompiler->emsg;
 				
+				
 				$oAwsCompiler = new PortfolioAwsCompiler($oCompiler);
 				$oAwsCompiler->content = $this->content_block;
 				$oAwsCompiler->compile();

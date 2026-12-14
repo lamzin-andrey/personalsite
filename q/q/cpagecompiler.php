@@ -54,18 +54,18 @@ class CPageCompiler {
 			$s = str_replace('<!--KEYWORDS -->', '', $s);
 		}
         
-        if ($this->ogTitle) {
-			$s = str_replace('<!--OGTITLE -->', '<meta property="og:title" content="' . $this->ogTitle . '">', $s);
+        if ($this->og_title) {
+			$s = str_replace('<!--OGTITLE -->', '<meta property="og:title" content="' . $this->og_title . '">', $s);
 		} else {
 			$s = str_replace('<!--OGTITLE -->', '', $s);
 		}
-        if ($this->ogDescription) {
-			$s = str_replace('<!--OGDESCRIPTION -->', '<meta property="og:description" content="' . $this->ogDescription . '">', $s);
+        if ($this->og_description) {
+			$s = str_replace('<!--OGDESCRIPTION -->', '<meta property="og:description" content="' . $this->og_description . '">', $s);
 		} else {
 			$s = str_replace('<!--OGDESCRIPTION -->', '', $s);
 		}
-        if ($this->ogImage) {
-			$s = str_replace('<!--OGIMAGE -->', '<meta property="og:image" content="' . $this->ogImage . '">', $s);
+        if ($this->og_image) {
+			$s = str_replace('<!--OGIMAGE -->', '<meta property="og:image" content="' . $this->ogImage() . '">', $s);
 		} else {
 			$s = str_replace('<!--OGIMAGE -->', '', $s);
 		}
@@ -76,6 +76,21 @@ class CPageCompiler {
 		
 		return $s;
 	}
+	
+	
+	/**
+	 * @description
+	 * @return string
+	*/
+	protected function ogImage()
+	{
+		if ($this->og_image) {
+			return str_replace(SCHEME_HOST, STATIC_SITE_HOST, $this->og_image);
+		}
+		
+		return '';
+	}
+	
 	/**
 	 * @description
 	 * @param string $s

@@ -7,6 +7,8 @@ require_once __DIR__ . '/../../../q/q/config.php';
 require_once DOC_ROOT . '/q/q/mysql.php';
 require_once DOC_ROOT . '/q/q/utils.php';
 require_once DOC_ROOT . '/p/ctrl/articles/classes/articleslistcompiler.php';
+require_once DOC_ROOT . '/p/ctrl/articles/classes/articlesawslistcompiler.php';
+require_once DOC_ROOT . '/p/ctrl/classes/cawsstaticpagescompiler.php';
 require_once DOC_ROOT . '/p/ctrl/portfolio/classes/portfoliolistcompiler.php';
 
 

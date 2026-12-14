@@ -48,6 +48,7 @@ class PortfolioCompiler extends CPageCompiler {
 		$s = parent::compile(false);
 		$s = str_replace('{rid}', $this->nProductId, $s);
 		$this->_save($s);
+		
 		return $s;
 	}
 	

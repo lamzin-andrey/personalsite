@@ -35,7 +35,7 @@ class PortfoliolistCompiler extends CPageCompiler {
 	private $_sArticlesHtml = '';
 	
 	/** @property string $_sTimeHtml шаблон затраченного времени работы */
-	private $_sTimeHtml = '';
+	protected $_sTimeHtml = '';
 	
 	/** @property string $listItemTpl шаблон элемента списка продуктов */
 	protected $listItemTpl = '';
@@ -160,7 +160,7 @@ class PortfoliolistCompiler extends CPageCompiler {
 	 * @param int $nTime (in hours)
 	 * @return string
 	*/
-	private function _parseTime($nTime)
+	protected function _parseTime($nTime, $sRating)
 	{
 		if ($nTime) {
 			if (!$this->_sTimeHtml) {
@@ -430,7 +430,7 @@ class PortfoliolistCompiler extends CPageCompiler {
 	/**
 	 * @description 
 	*/
-	private function _setRightMenu()
+	protected function _setRightMenu()
 	{
 		$this->rightMenu = '';
 		$oRightMenuCompiler = new RightMenuCompiler();

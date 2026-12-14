@@ -44,10 +44,6 @@ class RightMenuCompilerBase extends CPageCompiler {
 	*/
 	public function compile($bSaveNow = true, $dbg = false)
 	{
-		if ($dbg) {
-			var_dump($this->tpl);
-			die;
-		}
 		$sLayoutTpl = file_get_contents($this->tpl);
 		$sItemTpl = file_get_contents($this->itemTpl);
 		$sProductsHtml = '';
@@ -73,6 +69,7 @@ class RightMenuCompilerBase extends CPageCompiler {
 		}
 		$s = str_replace('{PRODUCTS}', $sProductsHtml, $sLayoutTpl);
 		$s = str_replace('{ARTICLES}', $sArticlesHtml, $s);
+		
 		return $s;
 	}
 	/**

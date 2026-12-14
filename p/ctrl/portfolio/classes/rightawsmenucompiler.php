@@ -14,4 +14,9 @@ class RightAwsMenuCompiler extends RightMenuCompilerBase {
 		$this->secondaryTpl = DOC_ROOT . $subPath . $this->sFolder . '/secondary.html';
 		$this->displayDate = '';
 	}
+	
+	public function compile($bSaveNow = true, $dbg = false)
+	{
+		return parent::compile($bSaveNow, false);
+	}
 }

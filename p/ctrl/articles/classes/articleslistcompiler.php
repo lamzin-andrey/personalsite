@@ -379,6 +379,7 @@ class ArticlesListCompiler extends CPageCompiler {
 	*/
 	protected function _compilePage($aRow)
 	{
+		$aRow = (object)$aRow;
 		$oCompiler = new CStaticPagesCompiler(1, $aRow->url, $aRow->title, $aRow->heading, $aRow->content_block,
 													$aRow->description,
 													$aRow->keywords,

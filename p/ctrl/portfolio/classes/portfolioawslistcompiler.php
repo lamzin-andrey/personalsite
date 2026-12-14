@@ -26,13 +26,41 @@ class PortfolioAwsListCompiler extends PortfoliolistCompiler {
 	/**
 	 * @description 
 	*/
-	private function _setRightMenu()
+	protected function _setRightMenu()
 	{
 		$this->rightMenu = '';
 		$oRightMenuCompiler = new RightAwsMenuCompiler();
-		$oRightMenuCompiler->nProductId = 0;
 		$oRightMenuCompiler->loadData();
 		$this->rightMenu = $oRightMenuCompiler->compile(false);
+	}
+	
+	
+	/**
+	 * @description Set time text if time > 0
+	 * @param int $nTime (in hours)
+	 * @return string
+	*/
+	protected function _parseTime($nTime, $sRating)
+	{
+		
+		if (!$this->_sTimeHtml) {
+			$this->_sTimeHtml = file_get_contents($this->timeTpl);
+		}
+		
+		if ($nTime) {
+			$sTime = $nTime . ' ' . utils_getSuffix($nTime, '', l('one_hour', true), l('two_hours', true), l('many_hours', true));
+		} else {
+			$sTime = l('unknown');
+			if (mb_detect_encoding($sTime, ['WINDOWS-1251', 'UTF-8']) != 'WINDOWS-1251') {
+				$s = utils_cp1251($sTime);
+				if (substr($s, 0, 1) != '?') {
+					$sTime = $s;
+				}
+			}
+		}
+		$s = str_replace('{hours}', $sTime, $this->_sTimeHtml);
+		$s = str_replace('{rating}', $sRating, $s);
+		return $s;
 	}
 	
 	/**
