@@ -63,7 +63,7 @@ class PostLib extends BaseApp {
 	}
 	
 	
-	public function syncSend(/*StdClass*/ $fields) /*:StdClass*/
+	public function syncSend(/*StdClass*/ $fields, /*string*/ $table = 'pages') /*:StdClass*/
 	{
 		$r = new StdClass();
 		$r->status = 'ok';
@@ -88,12 +88,12 @@ class PostLib extends BaseApp {
 			$rd = new StdClass();
 		}
 		$id = $fields->id;
-		if (!isset($rd->pages)) {
-			$rd->pages = new StdClass();
+		if (!isset($rd->$table)) {
+			$rd->$table = new StdClass();
 		}
-		$pages = $rd->pages;
+		$pages = $rd->$table;
 		$pages->$id = $fields;
-		$rd->pages = $pages;
+		$rd->$table = $pages;
 		
 		if (!isset($rd->logos)) {
 			$rd->logos = new StdClass();

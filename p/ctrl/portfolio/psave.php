@@ -4,6 +4,7 @@ include __DIR__ . '/classes/portfoliocompiler.php';
 include __DIR__ . '/classes/portfolioawscompiler.php';
 include __DIR__ . '/classes/portfoliolistcompiler.php';
 include __DIR__ . '/classes/portfolioawslistcompiler.php';
+include_once __DIR__ . '/../articles/classes/postlib.php';
 
 class ProudctPost extends AdminAuthJson {
 	/** @property string */
@@ -110,7 +111,21 @@ class ProudctPost extends AdminAuthJson {
 			$oCompiler->compileMainList();
 			$oCompiler->compileLevelsLists($this->category_id);
 			
-			json_ok('id', $id, 'comiErr', $comiErr);
+			$postLib = new PostLib();
+			$row = dbrow("SELECT * FROM portfolio WHERE id = {$id};");
+			$row = (object)$row;
+			// $row->master = 0;
+			//$row->hat = 0;
+			// $row->selfadvblock_id_top = 0;
+			// $row->quest_id = 0;
+			// $row->selfadvblock_id_bottom = 0;
+			// $row->is_menu = 0;
+			// $row->is_left_menu = 0;
+			$row->is_deleted = intval($row->is_deleted) > 0 ? $row->is_deleted : 0;
+			
+			$syncResult = $postLib->syncSend($row, 'portfolio');
+			
+			json_ok('id', $id, 'comiErr', $comiErr, 'syncResult', $syncResult);
 		}
 		json_error_arr(['errors' => $errors]);
 	}
