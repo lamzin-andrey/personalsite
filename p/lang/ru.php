@@ -5,6 +5,7 @@ $aLang = [
 	'Updated'         => 'Обновлено',
 	'Signin'         => 'Войдите',
 	'List'         	 => 'Список',
+	'not taken into account' => 'не учитывается',
 	'Search for...'	=> 'Поиск',
 	'Alerts Center'	=> 'Уведомления',
 	'Message Center'	=> 'Сообщения',

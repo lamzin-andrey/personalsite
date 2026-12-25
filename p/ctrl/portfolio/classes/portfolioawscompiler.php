@@ -36,7 +36,14 @@ class PortfolioAwsCompiler extends PortfolioCompiler {
 		$s = $aws->write($path, $content);
 	}
 	
-	
+	public function remove()
+	{
+		$path = str_replace(DOC_ROOT, '', $this->outputFile);
+		$aws = new CLandLibSiteSaver();
+		$path = substr($path, 1);
+		// echo("CAwsStaticPagesCompiler::saveContent save path `$path`");
+		$s = $aws->delete($path);
+	}
 	
 	/**
 	 * @description 

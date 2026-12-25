@@ -73,7 +73,7 @@ class ProudctPost extends AdminAuthJson {
 			$comiErr = '';
 			
 			//product page
-			if (!$this->has_self_section && !$this->dont_create_page) {
+			if (!$this->has_self_section && !$this->dont_create_page && !$this->hide_from_productlist) {
 				
 				$oCompiler = new PortfolioCompiler();
 				$oCompiler->title = $this->title;
@@ -97,6 +97,14 @@ class ProudctPost extends AdminAuthJson {
 				$oAwsCompiler = new PortfolioAwsCompiler($oCompiler);
 				$oAwsCompiler->content = $this->content_block;
 				$oAwsCompiler->compile();
+			} else {
+				$oCompiler = new PortfolioCompiler();
+				$url = $this->url . 'index.html';
+				$oCompiler->outputFile = DOC_ROOT . $url;
+				$oCompiler->remove();
+				
+				$oAwsCompiler = new PortfolioAwsCompiler($oCompiler);
+				$oAwsCompiler->remove();
 			}
 			
 			

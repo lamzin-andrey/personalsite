@@ -192,4 +192,14 @@ class CPageCompiler {
 		return '';
 	}
 	
+	
+	/**
+	 * @description
+	*/
+	public function remove()
+	{
+		if (file_exists($this->outputFile)) {
+			unlink($this->outputFile);
+		}
+	}
 }
