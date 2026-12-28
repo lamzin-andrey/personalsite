@@ -61,7 +61,8 @@ class PortfolioAwsListCompiler extends PortfoliolistCompiler {
 		$s = str_replace('{hours}', $sTime, $this->_sTimeHtml);
 		if (intval($sRating) == 0) {
 			$sRating = l('not taken into account');
-			if (mb_detect_encoding($sRating, ['WINDOWS-1251', 'UTF-8']) != 'WINDOWS-1251') {
+			$dEnc = mb_detect_encoding($sRating, ['WINDOWS-1251', 'UTF-8']);
+			if (strtoupper($dEnc) != 'WINDOWS-1251') {
 				$sRating = utils_cp1251($sRating);
 			}
 		}
